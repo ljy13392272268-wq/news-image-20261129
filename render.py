@@ -175,7 +175,7 @@ def draw_scene(draw, scene, x0, y0, w, h, stat):
         w186 = d186.getlength("186")
         draw.text((x0 + 122 + w186 + 6, y0 + 12), "OF 350",
                   font=F_BOLD(14), fill=INK)
-        draw.text((x0 + 122, y0 + top - 12), "RIGHT BLOC · MAJORITY 176",
+        draw.text((x0 + 122, y0 + top - 12), "176 TO GOVERN",
                   font=F_REG(10), fill=INK)
     elif scene == "tanker":
         draw.rectangle([x0, y0, x0 + w, y0 + top], fill=(30, 42, 66))
@@ -382,18 +382,22 @@ def render():
         full = "%s %d" % (name, n)
         short = "%s %d" % (code, n)
         if seg - 2 > F_BOLD(12).getlength(full) + 10:
-            d.text((x + 8, ry + 4), full, font=F_BOLD(12),
-                   fill=(255, 255, 255))
+            # Labels are centred in their segment, so a wide segment
+            # does not leave a large empty block after the text.
+            d.text((x + (seg - 2 - F_BOLD(12).getlength(full)) / 2, ry + 4),
+                   full, font=F_BOLD(12), fill=(255, 255, 255))
         elif seg - 2 > F_BOLD(11).getlength(full) + 10:
-            d.text((x + 8, ry + 4), full, font=F_BOLD(11),
-                   fill=(255, 255, 255))
+            d.text((x + (seg - 2 - F_BOLD(11).getlength(full)) / 2, ry + 4),
+                   full, font=F_BOLD(11), fill=(255, 255, 255))
         elif seg - 2 > F_BOLD(10).getlength(short) + 8:
-            d.text((x + 8, ry + 5), short, font=F_BOLD(10),
-                   fill=(255, 255, 255))
-        elif seg - 2 >= F_BOLD(8).getlength(code):
+            d.text((x + (seg - 2 - F_BOLD(10).getlength(short)) / 2, ry + 5),
+                   short, font=F_BOLD(10), fill=(255, 255, 255))
+        elif seg - 2 >= F_BOLD(7).getlength(code):
             # Too narrow for "CODE n" on one line: stack the code over
             # the number so the bar's visible numbers still sum to 40.
-            cf = F_BOLD(8)
+            # 7 pt code leaves a 1 px gap to the segment edge on a
+            # 24 px segment.
+            cf = F_BOLD(7)
             d.text((x + (seg - 2 - cf.getlength(code)) / 2, ry + 2), code,
                    font=cf, fill=(255, 255, 255))
             nf = F_BOLD(7)
@@ -503,11 +507,14 @@ def render():
                      F_REG(11), INK, 13)
         d.text((x + 8, y + 81), card["source"], font=F_REG(9), fill=GREY)
 
-    # Bottom zone: map left, briefs right.
-    d.text((24, 782), "THE WORLD  ·  WHERE THE STORIES SIT",
-           font=F_BOLD(13), fill=INK)
-    d.text((400, 782), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
-           font=F_BOLD(13), fill=INK)
+    # Bottom zone: map left, briefs right. Headers at y=785 in 11 pt:
+    # their ink (788-796) clears the small cards' bottom edge (784) by
+    # 4 px and the first brief row's ink (798) by 2 px. Moving them to
+    # 786+ would touch the briefs, so 785 is the furthest down they go.
+    d.text((24, 785), "THE WORLD  ·  WHERE THE STORIES SIT",
+           font=F_BOLD(11), fill=INK)
+    d.text((400, 785), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
+           font=F_BOLD(11), fill=INK)
     map_box = (24, 802, 226, 120)
     d.rectangle([24, 802, 384, 922], fill=PAPER, outline=INK)
     for poly in CONTINENTS:
@@ -519,8 +526,12 @@ def render():
     # the inset at the right of the map; the box marks Europe on the
     # world map. Its right edge stops at 142 so it clears the Gaza dot
     # (left edge 144.4); shifting it left 4 px would still leave a
-    # 1.6 px overlap.
+    # 1.6 px overlap. The box is L-shaped: the top strip extends east
+    # to x=152 (lon 33.1) so Kyiv (30.5E, world x 149.9) sits inside
+    # it, while the strip's bottom edge (y=832) stops 2 px above the
+    # Gaza dot's top edge (835), so the box still clears Gaza.
     d.rectangle([124, 809, 142, 839], outline=INK, width=1)
+    d.rectangle([142, 809, 152, 832], outline=INK, width=1)
     placed = []
     # Gaza (15) is placed first at its true position, so the
     # anti-collision offsets push other dots away from it instead
@@ -532,14 +543,19 @@ def render():
               if c["region"] not in ("WEU", "EEU") and c["n"] not in (2, 11)]
     for card in sorted(non_eu, key=lambda c: 0 if c["n"] == 15 else 1):
         px, py = project(card["lon"], card["lat"], map_box)
-        for ox, oy in [(0, 0), (17, -12), (17, 12), (-17, -12), (-17, 12)]:
+        # (6, -4) is tried first: Tokyo's true point is only 15.1 px
+        # from Beijing's, so it needs a nudge, but (17, -12) threw it
+        # onto the Russian Far East coast; (6, -4) puts it in the sea
+        # east of Hokkaido, 20.6 px from Beijing.
+        for ox, oy in [(0, 0), (6, -4), (17, -12), (17, 12),
+                       (-17, -12), (-17, 12)]:
             if all((px + ox - qx) ** 2 + (py + oy - qy) ** 2 > 18 ** 2
                    for qx, qy in placed):
                 px, py = px + ox, py + oy
                 break
         tx, ty = project(card["lon"], card["lat"], map_box)
         if (px, py) != (tx, ty):
-            d.line([tx, ty, px, py], fill=INK, width=1)
+            d.line([tx, ty, px, py], fill=INK, width=2)
         placed.append((px, py))
         d.ellipse([px - 8, py - 8, px + 8, py + 8],
                   fill=region_color(card["region"]), outline=PAPER)
@@ -578,9 +594,13 @@ def render():
     # Gulf dots are in the inset.
     gx0, gy0, gw, gh = stories.GULF_BOX
     d.rectangle([gx0, gy0, gx0 + gw, gy0 + gh], fill=SAND, outline=INK)
-    # Gulf sea channel on the sand landmass, so the strait reads.
-    chan = [(48, 29), (50, 29.5), (52, 29), (54, 28), (56, 27), (58, 26),
-            (58, 25), (56, 26), (54, 27), (52, 28), (50, 28.5), (48, 28)]
+    # Gulf sea channel on the sand landmass, so the strait reads. The
+    # band is ~1.8 deg wide so the white wedge stays visible around
+    # dot 2; Hormuz (56.5E, 26.6N) sits inside the band, Lusail
+    # (51.5E, 25.4N) sits on the sand below it.
+    chan = [(47, 29.4), (50, 29.9), (52, 29.4), (54, 28.4), (56, 27.4),
+            (58, 26.4), (59, 26.0), (59, 24.6), (58, 24.6), (56, 25.6),
+            (54, 26.6), (52, 27.6), (50, 28.1), (47, 27.8)]
     cpts = [(gx0 + (lo - 47) / 14.0 * gw, gy0 + (31 - la) / 8.0 * gh)
             for lo, la in chan]
     d.polygon(cpts, fill=PAPER)
@@ -594,7 +614,7 @@ def render():
         d.ellipse([px - 6, py - 6, px + 6, py + 6],
                   fill=region_color(card["region"]), outline=PAPER)
         num = str(card["n"])
-        nf = F_BOLD(9)
+        nf = F_BOLD(8)
         d.text((px - nf.getlength(num) / 2, py - 6), num, font=nf,
                fill=(255, 255, 255))
     # Map legend, two lines under the map.

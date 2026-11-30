@@ -6,7 +6,7 @@
 
 A program that draws one front-page image summing up the world news of Sunday 29 November 2026: 40 stories across 11 regions, with a map, a UTC timeline and a date check. render.py draws it from stories.py; main.py writes the pre-rendered image to the output directory.
 
-This is the final edition, pressed at 16:44 UTC on 30 November, after 29 November had ended everywhere. The 3 big cards, 12 small cards and 25 briefs are all 29 November news, with results: Spain's right wins 186 of 350 seats, Iran claims 3 tankers mined in Hormuz, Zelensky offers a frontline ceasefire. Stories from other days are listed in the red DATE CHECK box instead.
+This is the final edition, pressed at 18:39 UTC on 30 November, after 29 November had ended everywhere. The 3 big cards, 12 small cards and 25 briefs are all 29 November news, with results: Spain's right wins 186 of 350 seats, Iran claims 3 tankers mined in Hormuz, Zelensky offers a frontline ceasefire. Stories from other days are listed in the red DATE CHECK box instead.
 
 ## Run it
 

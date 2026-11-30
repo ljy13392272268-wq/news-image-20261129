@@ -13,7 +13,7 @@ everywhere. Levels: CONFIRMED (two or more outlets), OFFICIAL (on the
 record), REPORTED (one wire or outlet), CLAIM (one side's account).
 """
 
-PRESS_TIME = "16:44 UTC 30 NOV"
+PRESS_TIME = "18:39 UTC 30 Nov"
 EDITION = "FINAL EDITION"
 
 # Big headline cards, in reading order.
@@ -44,7 +44,7 @@ BIG = [
         n=3, region="EEU", level="CONFIRMED",
         kicker="UKRAINE · CEASEFIRE OFFER",
         headline="ZELENSKY OFFERS FRONTLINE CEASEFIRE",
-        text="Ukraine will halt the war along the front line and talk, "
+        text="Ukraine would halt the war along the front line and talk, "
              "Zelensky said; Trump called it progress.",
         stat="FRONTLINE FREEZE · TRUMP: PROGRESS",
         source="Al Jazeera · Reuters",
@@ -104,7 +104,7 @@ SMALL = [
     ),
     dict(
         n=10, region="SAM", level="OFFICIAL",
-        banner="RESULTS FEB · SAM",
+        banner="COUNTING NOW · SAM",
         headline="ECUADOR VOTES, WAITS",
         text="Turnout topped 80%; 34 stations moved, 2,500 contingency sites.",
         source="CNE · Prensa Latina · Teleamazonas", scene="ecuador", lon=-78.5, lat=-0.2,
@@ -122,7 +122,7 @@ SMALL = [
         banner="2.704m SAT · EAS",
         headline="CHINA'S EXAM DRAWS 2.7m",
         text="2.704m sat China's civil service exam; 88.6% turned up, 97 "
-             "applied per post.",
+             "qualified per post.",
         source="People's Daily", scene="exam", lon=116.4, lat=39.9,
     ),
     dict(
@@ -174,14 +174,14 @@ BRIEFS = [
          text="MiDNI counts as ID at Spanish polls",
          src="Interior Ministry"),
     dict(n=23, region="WEU",
-         text="Spain turnout >78%, best since 1982",
+         text="Spain turnout 79.5%, best since 1982",
          src="Interior Ministry"),
     dict(n=24, region="EEU",
          text="140 drones fired; Ukraine downed 101",
          src="Air Force"),
     dict(n=25, region="EEU",
-         text="Kharkiv strikes injure 11, incl. two children",
-         src="Ukrinform"),
+         text="Kharkiv strikes injure 14, two children",
+         src="Kyiv Independent"),
     dict(n=26, region="WEU",
          text="Schiphol fog cancels 57, delays 246",
          src="EUROCONTROL"),
@@ -250,7 +250,10 @@ REGIONS = [
 # 23..31, so Hormuz (2) and Lusail (11) sit on their true positions
 # instead of being thrown into the wrong country by anti-collision
 # offsets (at map scale the two true points are only 3.6 px apart).
-GULF_BOX = (28, 884, 50, 34)
+# 54x38: the round-7 reviewer asked for ~60x42, which does not fit
+# (South America's west coast is at x 82-87, the map frame ends at 922);
+# 54x38 is the largest that clears the coast by 2 px and stays in frame.
+GULF_BOX = (26, 882, 54, 38)
 
 # Europe-inset dot positions (x, y) on the 1024x1024 page. Inset box is
 # (252, 806, 132, 110), lon -12..33, lat 35..71. Dots 1/4/5/6 sit on
@@ -269,7 +272,10 @@ INSET_POS = {
 }
 
 # True city positions in the inset projection (rounded); the leader line
-# for an offset dot runs from its placed dot back to this anchor.
+# for an offset dot runs from its placed dot back to this anchor. Dot 9
+# (Bern) is nudged 3.6 px off its true position to (312, 878) so the
+# leader starts outside dot 4 (Geneva, r=6): the true anchor (309, 880)
+# is 4.5 px from Geneva's centre, inside the circle.
 INSET_ANCHOR = {
     1: (276, 900),
     3: (377, 869),
@@ -277,7 +283,7 @@ INSET_ANCHOR = {
     5: (320, 887),
     6: (287, 866),
     7: (278, 860),
-    9: (309, 880),
+    9: (312, 878),
 }
 
 # Map legend: place name for each numbered card, in card order.
@@ -300,7 +306,7 @@ SEATS = [
 KPI = [
     ("186", "Spain's right-bloc seats"),
     ("3", "Iran claims mined ships"),
-    ("6,025", "Ebola deaths in Congo"),
+    ("6,025", "DRC Ebola deaths"),
     ("2–1", "Italy keep the Davis Cup"),
     ("31.5s", "Qatar GP winning margin"),
     ("54.3%", "Swiss arms-export vote"),
@@ -330,5 +336,5 @@ DATE_CHECK = [
     ("SAT 28", "Myanmar wedding strike: 21 dead"),
     ("TUE 24", "Huawei fraud-case verdict — not 29 Nov news"),
     ("SUN 22", "COP31 ends with no deal — not 29 Nov news"),
-    ("MON 30", "Duterte trial not yet held — not 29 Nov news"),
+    ("MON 30", "Duterte trial opens — not 29 Nov news"),
 ]
