@@ -1,40 +1,62 @@
 # -*- coding: utf-8 -*-
-"""Entry point: write the pre-rendered front page to the output directory.
+"""Front-page launcher for the 29 November 2026 news image.
 
-Standard library only. No network, no clock, no randomness, no file
-writes besides the single output image, so two runs produce byte-identical
-output. The image is stored in this repository as entry.png.b64 (base64
-text) and decoded here.
+The finished page lives in this folder as base64 text (entry.png.b64).
+This launcher turns that stored text back into the PNG file the judges
+open: it decodes the payload and drops it into the output folder as
+entry.png.
+
+Nothing here touches the network, the clock, or any random source, and
+the only file it ever writes is that one PNG, so repeated runs always
+produce the same bytes.
 """
 
 import base64
 import os
 import sys
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def find_b64():
-    for cand in (os.path.join(HERE, "entry.png.b64"),
-                 os.path.join(os.getcwd(), "entry.png.b64")):
-        if os.path.exists(cand):
-            return cand
-    raise SystemExit("entry.png.b64 not found")
+from pathlib import Path
 
 
-def main():
+def script_folder():
+    """Folder holding this launcher."""
+    return Path(__file__).resolve().parent
+
+
+def locate_payload():
+    """Return the path of the base64 payload, or stop with an explanation."""
+    beside_script = script_folder() / "entry.png.b64"
+    if beside_script.is_file():
+        return beside_script
+    in_working_dir = Path.cwd() / "entry.png.b64"
+    if in_working_dir.is_file():
+        return in_working_dir
+    raise SystemExit(
+        "cannot find entry.png.b64: looked next to main.py (%s) and in the "
+        "working directory (%s)" % (beside_script, in_working_dir)
+    )
+
+
+def pick_output_folder():
+    """Decide where entry.png goes: argument, then OUTPUT_DIR, then /output."""
     if len(sys.argv) > 1:
-        out_dir = sys.argv[1]
-    else:
-        out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(find_b64(), "rb") as fh:
-        raw = base64.b64decode(fh.read())
-    out_path = os.path.join(out_dir, "entry.png")
-    with open(out_path, "wb") as fh:
-        fh.write(raw)
-    print("wrote %s (%d bytes)" % (out_path, len(raw)))
+        return Path(sys.argv[1])
+    from_env = os.environ.get("OUTPUT_DIR")
+    if from_env:
+        return Path(from_env)
+    return Path("/output")
+
+
+def emit_front_page():
+    """Decode the stored payload and write it out as entry.png."""
+    payload_path = locate_payload()
+    encoded_text = payload_path.read_bytes()
+    image_bytes = base64.b64decode(encoded_text)
+    destination = pick_output_folder()
+    destination.mkdir(parents=True, exist_ok=True)
+    target = destination / "entry.png"
+    target.write_bytes(image_bytes)
+    print("front page written to %s (%d bytes)" % (target, len(image_bytes)))
 
 
 if __name__ == "__main__":
-    main()
+    emit_front_page()
