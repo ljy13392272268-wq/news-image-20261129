@@ -13,7 +13,7 @@ everywhere. Levels: CONFIRMED (two or more outlets), OFFICIAL (on the
 record), REPORTED (one wire or outlet), CLAIM (one side's account).
 """
 
-PRESS_TIME = "12:22 UTC"
+PRESS_TIME = "14:22 UTC 30 NOV"
 EDITION = "FINAL EDITION"
 
 # Big headline cards, in reading order.
@@ -57,7 +57,7 @@ BIG = [
 SMALL = [
     dict(
         n=4, region="WEU", level="CONFIRMED",
-        banner="3–2 · EU",
+        banner="3–2 · WEU",
         headline="SINDAROV WINS GAME 5",
         text="Sindarov beat Gukesh in 47 moves after 31...Qd2; the match "
              "stands 3–2.",
@@ -65,7 +65,7 @@ SMALL = [
     ),
     dict(
         n=5, region="WEU", level="CONFIRMED",
-        banner="2–1 · EU",
+        banner="2–1 · WEU",
         headline="ITALY KEEP DAVIS CUP",
         text="Italy beat Spain 2–1 in Bologna; Musetti won twice, Alcaraz "
              "the middle rubber.",
@@ -73,14 +73,14 @@ SMALL = [
     ),
     dict(
         n=6, region="WEU", level="CONFIRMED",
-        banner="2–2 · EU",
+        banner="2–2 · WEU",
         headline="ARSENAL HELD BY CITY",
-        text="Arsenal 2–2 Man City: Timber's header kept a six-point lead.",
+        text="Arsenal 2–2 Man City: Timber's late leveller kept a six-point lead.",
         source="BBC · Reuters", scene="arsenal", lon=-0.1, lat=51.5,
     ),
     dict(
         n=7, region="WEU", level="CONFIRMED",
-        banner="1–1 · EU",
+        banner="1–1 · WEU",
         headline="DERBY ENDS ALL SQUARE",
         text="Everton 1–1 Liverpool: Szoboszlai scored, then an own goal "
              "levelled it.",
@@ -88,7 +88,7 @@ SMALL = [
     ),
     dict(
         n=8, region="AFR", level="OFFICIAL",
-        banner="6,025 DEAD · AF",
+        banner="6,025 DEAD · AFR",
         headline="EBOLA TOLL HITS 6,025",
         text="DR Congo Ebola: 6,025 dead of 12,254 cases in eight "
              "provinces.",
@@ -96,7 +96,7 @@ SMALL = [
     ),
     dict(
         n=9, region="WEU", level="OFFICIAL",
-        banner="54.3% YES · EU",
+        banner="54.3% YES · WEU",
         headline="SWISS EASE ARMS EXPORTS",
         text="Swiss voters backed easing arms exports 54.3%; fireworks "
              "curbed too.",
@@ -104,10 +104,9 @@ SMALL = [
     ),
     dict(
         n=10, region="SAM", level="OFFICIAL",
-        banner="80%+ TURNOUT · SA",
+        banner="RESULTS FEB · SAM",
         headline="ECUADOR VOTES, WAITS",
-        text="Turnout topped 80%; 34 stations moved, results wait until "
-             "February.",
+        text="Turnout topped 80%; 34 stations moved, 2,500 contingency sites.",
         source="CNE · Prensa Latina", scene="ecuador", lon=-78.5, lat=-0.2,
     ),
     dict(
@@ -120,26 +119,25 @@ SMALL = [
     ),
     dict(
         n=12, region="EAS", level="OFFICIAL",
-        banner="2.704m SAT · EA",
+        banner="2.704m SAT · EAS",
         headline="CHINA'S EXAM DRAWS 2.7m",
-        text="2.704m sat China's civil service exam; 88.6% turned up, 76 "
-             "vied for each post.",
+        text="2.704m sat China's civil service exam; 88.6% turned up, 97 "
+             "applied per post.",
         source="People's Daily", scene="exam", lon=116.4, lat=39.9,
     ),
     dict(
         n=13, region="EAS", level="CONFIRMED",
-        banner="2:22.7 · EA",
+        banner="2:22.7 · EAS",
         headline="OMBUDSMAN TAKES THE CUP",
         text="Ombudsman won the Japan Cup in 2:22.7; Calandagan second.",
         source="BloodHorse", scene="turf", lon=139.7, lat=35.7,
     ),
     dict(
         n=14, region="NAM", level="CONFIRMED",
-        banner="5,800 DELAYED · NA",
+        banner="6,250 DELAYED · NAM",
         headline="US FLIERS FACE LONG DAY",
-        text="5,800 US flights were delayed and 639 cancelled on the "
-             "busiest travel day.",
-        source="FlightAware · AP", scene="plane", lon=-122.4, lat=37.6,
+        text="6,250+ US flights were delayed and 649 cancelled by 8:30pm ET.",
+        source="FlightAware · BBC", scene="plane", lon=-122.4, lat=37.6,
     ),
     dict(
         n=15, region="ME", level="CONFIRMED",
@@ -197,11 +195,11 @@ BRIEFS = [
          text="Tall Blacks beat Syria 116–83, book World Cup 2027",
          src="FIBA"),
     dict(n=30, region="OCE",
-         text="Australia drop Lyon and Labuschagne for NZ Tests",
-         src="ICC"),
+         text="England seal T20 series; Marsh 119 in vain",
+         src="Reuters"),
     dict(n=31, region="SAS",
-         text="India sweep World Junior chess gold in Caracas",
-         src="FIDE"),
+         text="Mohun Bagan beat East Bengal 1–0, Kolkata Derby",
+         src="IANS"),
     dict(n=32, region="SAS",
          text="Modi hosts 140th Mann Ki Baat radio show",
          src="IANS"),
@@ -212,8 +210,8 @@ BRIEFS = [
          text="Innospace rocket test succeeds from Alcântara",
          src="Yonhap"),
     dict(n=35, region="SAM",
-         text="Brazil Black Friday orders rise 10.5%",
-         src="Rio Times"),
+         text="Neymar hits 500 as Santos beat Vitória 3–2",
+         src="Supersport"),
     dict(n=36, region="CAM",
          text="WHO chief urges US to lift Cuba sanctions",
          src="FAZ"),
@@ -221,8 +219,8 @@ BRIEFS = [
          text="Sudan: 14 killed in West Kordofan drone strikes",
          src="AFP"),
     dict(n=38, region="AFR",
-         text="Africa health summit ends with Ebola vaccine deal",
-         src="CPHIA"),
+         text="Angola edge Mauritania 5–4 in Beach Soccer AFCON",
+         src="CAF"),
     dict(n=39, region="AFR",
          text="Ethiopia's Tola wins Florence Marathon",
          src="Abay Times"),
@@ -248,18 +246,18 @@ REGIONS = [
 ]
 
 # Europe-inset dot positions (x, y) on the 1024x1024 page. Inset box is
-# (252, 806, 132, 110), lon -12..33, lat 35..71. Dots 1/3/4/5/6 sit on
-# their true city positions. Dots 7 (Liverpool) and 9 (Bern) are fanned
-# out from their anchors with a 2 px leader line, so no two dots sit
-# closer than 15 px: minimum pairwise distance 15.1 px. Every placed
-# dot sits on the inset landmass.
+# (252, 806, 132, 110), lon -12..33, lat 35..71. Dots 1/5/6 sit on
+# their true city positions. Dots 3 (Kyiv), 4 (Geneva), 7 (Liverpool)
+# and 9 (Bern) are fanned out from their anchors with a 2 px leader
+# line, so no two dots sit closer than 14 px: minimum pairwise
+# distance 14.9 px. Every placed dot sits on the inset landmass.
 INSET_POS = {
     1: (276, 900),
-    3: (377, 869),
-    4: (305, 882),
+    3: (373, 869),
+    4: (300, 888),
     5: (320, 887),
     6: (287, 866),
-    7: (274, 852),
+    7: (276, 856),
     9: (318, 872),
 }
 

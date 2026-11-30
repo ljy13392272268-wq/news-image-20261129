@@ -390,6 +390,10 @@ def render():
         elif seg - 2 > F_BOLD(10).getlength(short) + 8:
             d.text((x + 8, ry + 5), short, font=F_BOLD(10),
                    fill=(255, 255, 255))
+        elif seg - 2 >= F_BOLD(8).getlength(code):
+            cf = F_BOLD(8)
+            d.text((x + (seg - 2 - cf.getlength(code)) / 2, ry + 6), code,
+                   font=cf, fill=(255, 255, 255))
         else:
             num = str(n)
             nf = F_BOLD(10)
@@ -415,7 +419,8 @@ def render():
             lx = sx - lf.getlength(lab)
         else:
             lx = sx - lf.getlength(lab) / 2
-        d.text((lx, 232), lab, font=lf, fill=GREY)
+        ly = 228 if hh == 12 else 232
+        d.text((lx, ly), lab, font=lf, fill=GREY)
     d.line([24, 244, 1000, 244], fill=INK, width=2)
     for i, (t, lab) in enumerate(stories.TIMELINE):
         hh, mm = int(t[:2]), int(t[3:5])
@@ -440,11 +445,11 @@ def render():
         y = draw_wrapped(d, (x + 10, by + 82),
                          wrap(card["headline"], F_BOLD(20), bw - 20),
                          F_BOLD(20), INK, 23)
-        draw_wrapped(d, (x + 10, by + 130),
+        draw_wrapped(d, (x + 10, by + 126),
                      wrap(card["text"], F_REG(12), bw - 20)[:2],
-                     F_REG(12), INK, 14)
-        d.text((x + 10, by + 161), card["why"], font=F_BOLD(10), fill=INK)
-        d.text((x + 10, by + 173), card["source"], font=F_REG(9),
+                     F_REG(12), INK, 13)
+        d.text((x + 10, by + 155), card["why"], font=F_BOLD(10), fill=INK)
+        d.text((x + 10, by + 169), card["source"], font=F_REG(9),
                fill=GREY)
 
     # Small cards: 4 across, 3 rows. Each has a mini scene strip, a
@@ -476,25 +481,30 @@ def render():
         d.text((x + 8, y + 81), card["source"], font=F_REG(9), fill=GREY)
 
     # Bottom zone: map left, briefs right.
-    d.text((24, 790), "THE WORLD  ·  WHERE THE STORIES SIT",
+    d.text((24, 785), "THE WORLD  ·  WHERE THE STORIES SIT",
            font=F_BOLD(13), fill=INK)
-    d.text((400, 790), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
+    d.text((400, 785), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
            font=F_BOLD(13), fill=INK)
     map_box = (24, 802, 226, 120)
     d.rectangle([24, 802, 384, 922], fill=PAPER, outline=INK)
     for poly in CONTINENTS:
         pts = [project(lon, lat, map_box) for lon, lat in poly]
+        pts = [(min(max(x, 24), 250), min(max(y, 802), 922))
+               for x, y in pts]
         d.polygon(pts, fill=SAND, outline=INK)
     # Europe is too crowded for its dots at this scale, so they live in
     # the inset at the right of the map; the box marks Europe on the
     # world map.
     d.rectangle([124, 809, 150, 839], outline=INK, width=1)
     placed = []
-    for card in stories.BIG + stories.SMALL:
-        if card["region"] in ("WEU", "EEU"):
-            continue
+    # Gaza (15) is placed first at its true position, so the
+    # anti-collision offsets push Hormuz and Lusail away from it instead
+    # of pushing Gaza west into the Sahara.
+    non_eu = [c for c in stories.BIG + stories.SMALL
+              if c["region"] not in ("WEU", "EEU")]
+    for card in sorted(non_eu, key=lambda c: 0 if c["n"] == 15 else 1):
         px, py = project(card["lon"], card["lat"], map_box)
-        for ox, oy in [(0, 0), (17, 12), (-17, 12), (17, -12), (-17, -12)]:
+        for ox, oy in [(0, 0), (17, -12), (17, 12), (-17, -12), (-17, 12)]:
             if all((px + ox - qx) ** 2 + (py + oy - qy) ** 2 > 18 ** 2
                    for qx, qy in placed):
                 px, py = px + ox, py + oy
@@ -510,7 +520,7 @@ def render():
         d.text((px - nf.getlength(num) / 2, py - 7), num, font=nf,
                fill=(255, 255, 255))
     # Europe inset: redesigned — wider box, 2 px leaders, dots on land,
-    # minimum pairwise distance 15 px (see stories.INSET_POS).
+    # minimum pairwise distance 14.9 px (see stories.INSET_POS).
     d.rectangle([252, 806, 384, 916], fill=PAPER, outline=INK)
     d.text((256, 810), "EUROPE", font=F_BOLD(10), fill=INK)
     for poly in INSET_EUROPE:
@@ -560,31 +570,31 @@ def render():
                fill=GREY)
 
     # DATE CHECK box, three columns.
-    d.rectangle([24, 949, 1000, 999], outline=RED, width=2)
-    d.text((34, 952), "DATE CHECK \u2014 NOT 29 NOVEMBER: THESE STORIES ARE "
+    d.rectangle([24, 948, 1000, 998], outline=RED, width=2)
+    d.text((34, 949), "DATE CHECK \u2014 NOT 29 NOVEMBER: THESE STORIES ARE "
                       "FROM OTHER DAYS",
            font=F_BOLD(11), fill=RED)
     d.text((1000 - F_REG(9).getlength(
-        "Scores and counts as known at the end of 29 Nov") - 10, 954),
+        "Scores and counts as known at the end of 29 Nov") - 10, 951),
         "Scores and counts as known at the end of 29 Nov",
         font=F_REG(9), fill=GREY)
     for i, (when, text) in enumerate(stories.DATE_CHECK):
         col = i // 3
         row = i % 3
         x = 34 + col * 320
-        yy = 965 + row * 10
+        yy = 961 + row * 10
         d.text((x, yy), when, font=F_BOLD(9), fill=RED)
         d.text((x + 52, yy), text, font=F_REG(9), fill=INK)
 
     # Footer.
-    d.text((24, 1001), "HOW SURE:  CONFIRMED = two or more outlets  \u00b7  "
+    d.text((24, 1000), "HOW SURE:  CONFIRMED = two or more outlets  \u00b7  "
                        "OFFICIAL = on the record  \u00b7  REPORTED = one wire "
                        "or outlet  \u00b7  CLAIM = one side's account",
            font=F_REG(9), fill=GREY)
     regions_line = "  ·  ".join(
         "%s %d" % (code, counts.get(code, 0))
         for _name, code, _col in stories.REGIONS)
-    d.text((24, 1010), "REGIONS: " + regions_line + "  —  Times are UTC  ·  "
+    d.text((24, 1011), "REGIONS: " + regions_line + "  —  Times are UTC  ·  "
                        "Pictures drawn in code  ·  Map dots match the cards; "
                        "Europe dots are in the inset.",
            font=F_REG(9), fill=GREY)
