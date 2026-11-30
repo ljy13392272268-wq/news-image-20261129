@@ -112,9 +112,9 @@ SMALL = [
     ),
     dict(
         n=11, region="EU", level="REPORTED",
-        banner="14:00",
+        banner="14:05",
         headline="BRIGHTON v NEWCASTLE",
-        text="Sunday's Premier League action opens on the south coast.",
+        text="Sunday's Premier League action continues on the south coast.",
         source="BBC", lon=-0.1, lat=50.8,
     ),
 ]
