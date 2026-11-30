@@ -118,11 +118,29 @@ CONTINENTS = [
      (126, -14), (122, -17), (118, -20)],
 ]
 
+# Simplified Europe landmass for the inset, in lon/lat. The mainland has a
+# Mediterranean south coast so it fills as land (the coastline-only
+# CONTINENTS[3] draws as a thin band at this scale); Britain is separate.
+INSET_EUROPE = [
+    [(-9, 37), (-9, 43), (-2, 48), (0, 50), (5, 53), (8, 57), (10, 59),
+     (18, 56), (21, 55), (24, 58), (28, 60), (30, 62), (25, 65), (20, 70),
+     (30, 68), (30, 60), (28, 55), (30, 50), (28, 45), (23, 40), (19, 42),
+     (16, 40), (15, 38), (12, 42), (8, 44), (3, 42), (0, 39), (-2, 37)],
+    [(-5, 50), (-2, 50), (0, 51), (1, 53), (-1, 57), (-3, 58), (-5, 57),
+     (-5, 53)],
+]
+
 
 def project(lon, lat, box):
     x0, y0, w, h = box
     x = x0 + (lon + 170.0) / 360.0 * w
     y = y0 + (78.0 - lat) / 136.0 * h
+    return x, y
+
+def inset_project(lon, lat):
+    # Europe lon -11..32, lat 35..71 into the inset box (256, 754, 128, 110).
+    x = 256 + (lon + 11.0) / 43.0 * 128
+    y = 754 + (71.0 - lat) / 36.0 * 110
     return x, y
 
 
@@ -186,11 +204,18 @@ def draw_scene(draw, scene, x0, y0, w, h, stat):
 def render():
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
-    total = len(stories.BIG) + len(stories.SMALL) + len(stories.BRIEFS)
+    total = (len(stories.BIG) + len(stories.SMALL)
+             + len(stories.TODAY_BRIEFS) + len(stories.CONTEXT_BRIEFS))
+    region_counts = {}
+    for card in stories.BIG + stories.SMALL:
+        region_counts[card["region"]] = region_counts.get(card["region"], 0) + 1
+    for brief in stories.TODAY_BRIEFS + stories.CONTEXT_BRIEFS:
+        region_counts[brief["region"]] = region_counts.get(brief["region"], 0) + 1
+    n_regions = len([c for c in region_counts if region_counts[c] > 0])
 
     # Masthead.
     d.text((24, 12), "THE WORLD IN ONE DAY", font=F_BOLD(13), fill=INK)
-    right = "%d STORIES \u00b7 3 REGIONS \u00b7 ALL FROM SUN 29 NOV 2026" % total
+    right = "%d STORIES · %d REGIONS · SUN 29 NOV 2026" % (total, n_regions)
     d.text((1000 - F_BOLD(13).getlength(right), 12), right,
            font=F_BOLD(13), fill=INK)
     d.line([24, 32, 1000, 32], fill=INK, width=2)
@@ -199,17 +224,25 @@ def render():
     d.text((24, 38), "Sunday 29 November 2026", font=F_SERIF(60), fill=INK)
 
     # Red sub-headline.
-    d.text((24, 106), "SPAIN VOTES  \u00b7  ECUADOR VOTES  \u00b7  QATAR GP UNDER LIGHTS",
+    d.text((24, 106), "SPAIN VOTES  ·  ECUADOR VOTES  ·  QATAR GP UNDER LIGHTS",
            font=F_BOLD(19), fill=RED)
+    # Early-edition stamp at the right of the sub-headline row. The date
+    # title is 902 px wide, so no stamp fits beside it; this row has room.
+    d.rounded_rectangle([820, 100, 994, 130], radius=3, fill=PAPER,
+                        outline=RED, width=2)
+    stamp = "EARLY EDITION"
+    stf = F_BOLD(18)
+    d.text((820 + (174 - stf.getlength(stamp)) / 2, 106), stamp, font=stf,
+           fill=RED)
 
     # Press line.
-    press = ("%s \u00b7 PRESS TIME %s \u00b7 THE DAY IS STILL RUNNING \u2014 "
+    press = ("PRESS TIME %s · THE DAY IS STILL RUNNING — "
              "FULL EDITION AFTER 29 NOV ENDS EVERYWHERE"
-             % (stories.EDITION, stories.PRESS_TIME))
+             % stories.PRESS_TIME)
     d.text((24, 132), press, font=F_BOLD(12), fill=GREY)
 
     # KPI strip.
-    kx, ky, kw, kh, kgap = 24, 150, 159, 54, 4
+    kx, ky, kw, kh, kgap = 24, 150, 159, 56, 4
     for i, (num, lab) in enumerate(stories.KPI):
         x = kx + i * (kw + kgap)
         d.rectangle([x, ky, x + kw, ky + kh], fill=PAPER, outline=INK)
@@ -219,11 +252,7 @@ def render():
 
     # Region bar.
     rx, ry, rh = 24, 212, 20
-    counts = {}
-    for card in stories.BIG + stories.SMALL:
-        counts[card["region"]] = counts.get(card["region"], 0) + 1
-    for brief in stories.BRIEFS:
-        counts[brief["region"]] = counts.get(brief["region"], 0) + 1
+    counts = region_counts
     x = rx
     for name, code, col in stories.REGIONS:
         n = counts.get(code, 0)
@@ -233,10 +262,12 @@ def render():
         d.rectangle([x, ry, x + seg - 2, ry + rh], fill=col)
         lab = "%s %d" % (name, n)
         lf = F_BOLD(12)
-        if seg - 2 > lf.getlength(lab) + 14:
+        if seg - 2 > lf.getlength(lab) + 12:
             d.text((x + 8, ry + 4), lab, font=lf, fill=(255, 255, 255))
         else:
-            d.text((x + seg + 4, ry + 4), lab, font=lf, fill=INK)
+            short = "%s %d" % (code, n)
+            sf = F_BOLD(10)
+            d.text((x + 8, ry + 5), short, font=sf, fill=(255, 255, 255))
         x += seg
 
     # UTC timeline.
@@ -246,7 +277,7 @@ def render():
     d.line([24, ty + 26, 1000, ty + 26], fill=INK, width=2)
     nodes = stories.TIMELINE
     for i, (t, lab) in enumerate(nodes):
-        cx = 60 + i * (904 / (len(nodes) - 1))
+        cx = 70 + i * (884 / (len(nodes) - 1))
         d.ellipse([cx - 5, ty + 21, cx + 5, ty + 31], fill=RED)
         tf = F_BOLD(12)
         d.text((cx - tf.getlength(t) / 2, ty + 34), t, font=tf, fill=RED)
@@ -295,17 +326,25 @@ def render():
         d.text((x + 8, y + sh - 13), card["source"], font=F_REG(9), fill=GREY)
 
     # Bottom zone: map left, ALSO briefs right.
-    d.text((24, 730), "THE WORLD  \u00b7  WHERE THE STORIES SIT",
+    d.text((24, 732), "THE WORLD  ·  WHERE THE STORIES SIT",
            font=F_BOLD(13), fill=INK)
-    d.text((336, 730), "ALSO TODAY  \u00b7  %d BRIEFS" % len(stories.BRIEFS),
+    d.text((400, 732), "ALSO TODAY  ·  %d NEWS + %d CONTEXT"
+           % (len(stories.TODAY_BRIEFS), len(stories.CONTEXT_BRIEFS)),
            font=F_BOLD(13), fill=INK)
-    map_box = (24, 750, 296, 120)
-    d.rectangle([24, 750, 320, 870], fill=PAPER, outline=INK)
+    map_box = (24, 750, 360, 120)
+    d.rectangle([24, 750, 384, 870], fill=PAPER, outline=INK)
     for poly in CONTINENTS:
         pts = [project(lon, lat, map_box) for lon, lat in poly]
         d.polygon(pts, fill=SAND, outline=INK)
+    # Europe is too crowded for eight dots at this scale, so its dots live
+    # in the inset at the top right of the map; the box marks Europe on
+    # the world map and the line joins the box to the inset.
+    d.rectangle([183, 756, 226, 788], outline=INK, width=1)
+    d.line([226, 772, 256, 772], fill=INK, width=1)
     placed = []
     for card in stories.BIG + stories.SMALL:
+        if card["region"] == "EU":
+            continue
         px, py = project(card["lon"], card["lat"], map_box)
         for ox, oy in [(0, 0), (17, 12), (-17, 12), (17, -12), (-17, -12)]:
             if all((px + ox - qx) ** 2 + (py + oy - qy) ** 2 > 20 ** 2
@@ -322,17 +361,45 @@ def render():
         nf = F_BOLD(10)
         d.text((px - nf.getlength(num) / 2, py - 7), num, font=nf,
                fill=(255, 255, 255))
+    # Europe inset: the eight Europe dots at fixed readable positions.
+    # The landmass is a simplified Europe (fat mainland with a
+    # Mediterranean south coast, plus Britain) drawn from INSET_EUROPE:
+    # CONTINENTS[3] is only a coastal band and reads as a stripe here.
+    d.rectangle([256, 754, 384, 864], fill=PAPER, outline=INK)
+    d.text((262, 758), "EUROPE", font=F_BOLD(10), fill=INK)
+    for poly in INSET_EUROPE:
+        pts = [inset_project(lon, lat) for lon, lat in poly]
+        d.polygon(pts, fill=SAND, outline=INK)
+    for card in stories.BIG + stories.SMALL:
+        if card["region"] != "EU":
+            continue
+        px, py = stories.INSET_POS[card["n"]]
+        d.ellipse([px - 6, py - 6, px + 6, py + 6],
+                  fill=region_color(card["region"]), outline=PAPER)
+        num = str(card["n"])
+        nf = F_BOLD(9)
+        d.text((px - nf.getlength(num) / 2, py - 6), num, font=nf,
+               fill=(255, 255, 255))
 
-    # ALSO briefs, two columns of six.
-    for i, brief in enumerate(stories.BRIEFS):
-        col = i // 6
-        row = i % 6
-        x = 336 + col * 336
-        y = 748 + row * 21
+    # Briefs, two columns of six, row-major. TODAY items come first (ink
+    # text); CONTEXT items follow, marked CTX and drawn in grey. The
+    # section title states the split, so the story count stays honest.
+    all_briefs = ([(b, True) for b in stories.TODAY_BRIEFS]
+                  + [(b, False) for b in stories.CONTEXT_BRIEFS])
+    for i, (brief, today) in enumerate(all_briefs):
+        col = i % 2
+        row = i // 2
+        x = 400 + col * 300
+        y = 748 + row * 22
         d.ellipse([x, y + 3, x + 7, y + 10],
                   fill=region_color(brief["region"]))
-        d.text((x + 12, y), brief["text"], font=F_REG(10), fill=INK)
-        d.text((x + 12, y + 11), brief["src"], font=F_REG(8), fill=GREY)
+        if today:
+            d.text((x + 12, y), brief["text"], font=F_REG(10), fill=INK)
+            d.text((x + 12, y + 11), brief["src"], font=F_REG(8), fill=GREY)
+        else:
+            d.text((x + 11, y), "CTX", font=F_BOLD(8), fill=GREY)
+            d.text((x + 35, y), brief["text"], font=F_REG(10), fill=GREY)
+            d.text((x + 35, y + 11), brief["src"], font=F_REG(8), fill=GREY)
 
     # DATE CHECK box.
     d.rectangle([24, 878, 1000, 960], outline=RED, width=2)
@@ -343,7 +410,7 @@ def render():
         col = i // 5
         row = i % 5
         x = 34 + col * 488
-        yy = 904 + row * 11
+        yy = 900 + row * 12
         d.text((x, yy), when, font=F_BOLD(10), fill=RED)
         d.text((x + 52, yy), text, font=F_REG(10), fill=INK)
 
@@ -352,13 +419,15 @@ def render():
                       "OFFICIAL = on the record  \u00b7  REPORTED = one wire "
                       "or outlet  \u00b7  CLAIM = one side's account",
            font=F_REG(10), fill=GREY)
-    d.text((24, 982), "Sources: Reuters \u00b7 AP \u00b7 BBC \u00b7 Al Jazeera "
-                      "\u00b7 Prensa Latina \u00b7 CNE \u00b7 OAS \u00b7 FIDE "
-                      "\u00b7 Chess.com \u00b7 El Pa\u00eds \u00b7 Spain "
-                      "Interior Ministry. Pictures drawn in code, not photos.",
+    d.text((24, 982), "Sources: Reuters · AP · BBC · Al Jazeera "
+                      "· Prensa Latina · CNE · OAS · FIDE "
+                      "· Chess.com · El País · Interior Ministry "
+                      "· Supreme Court · 40dB · People's Daily "
+                      "· BloodHorse. Pictures drawn in code.",
            font=F_REG(10), fill=GREY)
-    d.text((24, 998), "Map dots are numbered to match the cards; close dots "
-                      "are nudged apart.",
+    d.text((24, 998), "Map dots are numbered to match the cards; Europe dots "
+                      "are in the inset. Africa / N. America: no verified "
+                      "29 Nov story at press time.",
            font=F_REG(10), fill=GREY)
 
     out = os.path.join(HERE, "entry.png")
