@@ -13,7 +13,7 @@ everywhere. Levels: CONFIRMED (two or more outlets), OFFICIAL (on the
 record), REPORTED (one wire or outlet), CLAIM (one side's account).
 """
 
-PRESS_TIME = "14:22 UTC 30 NOV"
+PRESS_TIME = "16:44 UTC 30 NOV"
 EDITION = "FINAL EDITION"
 
 # Big headline cards, in reading order.
@@ -21,7 +21,7 @@ BIG = [
     dict(
         n=1, region="WEU", level="CONFIRMED",
         kicker="SPAIN · SNAP ELECTION",
-        headline="SPAIN'S RIGHT WINS 186 SEATS",
+        headline="RIGHT WINS 186 SEATS",
         text="PP won 132, Vox 52; with UPN the right bloc has 186 of 350. "
              "Sánchez conceded to Feijóo.",
         stat="PP 132 · VOX 52 · PSOE 116 · UPN 2 · OTH 48",
@@ -32,7 +32,7 @@ BIG = [
     dict(
         n=2, region="ME", level="CLAIM",
         kicker="HORMUZ · TANKER CLAIM",
-        headline="IRAN CLAIMS 3 TANKERS MINED",
+        headline="IRAN: 3 TANKERS MINED",
         text="IRGC says three tankers hit mines; CENTCOM says it sank a "
              "mine-layer, and lanes are clear.",
         stat="3 TANKERS · NO NAMES · NO PROOF YET",
@@ -74,7 +74,7 @@ SMALL = [
     dict(
         n=6, region="WEU", level="CONFIRMED",
         banner="2–2 · WEU",
-        headline="ARSENAL HELD BY CITY",
+        headline="ARSENAL 2–2 MAN CITY",
         text="Arsenal 2–2 Man City: Timber's late leveller kept a six-point lead.",
         source="BBC · Reuters", scene="arsenal", lon=-0.1, lat=51.5,
     ),
@@ -107,7 +107,7 @@ SMALL = [
         banner="RESULTS FEB · SAM",
         headline="ECUADOR VOTES, WAITS",
         text="Turnout topped 80%; 34 stations moved, 2,500 contingency sites.",
-        source="CNE · Prensa Latina", scene="ecuador", lon=-78.5, lat=-0.2,
+        source="CNE · Prensa Latina · Teleamazonas", scene="ecuador", lon=-78.5, lat=-0.2,
     ),
     dict(
         n=11, region="ME", level="CONFIRMED",
@@ -159,10 +159,10 @@ BRIEFS = [
          text="Palace 2–3 Hull: Slater's 80th-minute winner",
          src="BBC"),
     dict(n=18, region="WEU",
-         text="Fulham 1–2 Bournemouth: Kluivert double, then red",
+         text="Fulham 1–2 Bournemouth: Kluivert winner, then red",
          src="BBC"),
     dict(n=19, region="WEU",
-         text="Sunderland 0–2 Spurs: Maddison brace, one a corner",
+         text="Sunderland 0–2 Spurs: Maddison brace",
          src="BBC"),
     dict(n=20, region="WEU",
          text="Strictly: Graeme Hall out; Goodrem tops with 44",
@@ -174,7 +174,7 @@ BRIEFS = [
          text="MiDNI counts as ID at Spanish polls",
          src="Interior Ministry"),
     dict(n=23, region="WEU",
-         text="Spain turnout tops 78%, best since 1982",
+         text="Spain turnout >78%, best since 1982",
          src="Interior Ministry"),
     dict(n=24, region="EEU",
          text="140 drones fired; Ukraine downed 101",
@@ -189,7 +189,7 @@ BRIEFS = [
          text="NFL: Giants edge Colts 34–30 on punt return",
          src="Reuters"),
     dict(n=28, region="OCE",
-         text="Dubai Sevens: NZ women 27–0, Fiji men win",
+         text="Dubai Sevens: NZ women 27–0, Fiji win",
          src="World Rugby"),
     dict(n=29, region="OCE",
          text="Tall Blacks beat Syria 116–83, book World Cup 2027",
@@ -245,16 +245,23 @@ REGIONS = [
     ("SE ASIA", "SEA", "#2E7D8A"),
 ]
 
+# Gulf inset box (x, y, w, h) on the 1024x1024 page. It sits in the empty
+# South Pacific water at the foot of the world map, lon 47..61, lat
+# 23..31, so Hormuz (2) and Lusail (11) sit on their true positions
+# instead of being thrown into the wrong country by anti-collision
+# offsets (at map scale the two true points are only 3.6 px apart).
+GULF_BOX = (28, 884, 50, 34)
+
 # Europe-inset dot positions (x, y) on the 1024x1024 page. Inset box is
-# (252, 806, 132, 110), lon -12..33, lat 35..71. Dots 1/5/6 sit on
-# their true city positions. Dots 3 (Kyiv), 4 (Geneva), 7 (Liverpool)
-# and 9 (Bern) are fanned out from their anchors with a 2 px leader
-# line, so no two dots sit closer than 14 px: minimum pairwise
-# distance 14.9 px. Every placed dot sits on the inset landmass.
+# (252, 806, 132, 110), lon -12..33, lat 35..71. Dots 1/4/5/6 sit on
+# their true city positions. Dots 3 (Kyiv), 7 (Liverpool) and 9 (Bern)
+# are fanned out from their anchors with a 2 px leader line, so no two
+# dots sit closer than 14 px: minimum pairwise distance 14.9 px. Every
+# placed dot sits on the inset landmass.
 INSET_POS = {
     1: (276, 900),
     3: (373, 869),
-    4: (300, 888),
+    4: (305, 882),
     5: (320, 887),
     6: (287, 866),
     7: (276, 856),
@@ -302,14 +309,14 @@ KPI = [
 # UTC timeline nodes, in time order. All labels are past tense: the day
 # has ended.
 TIMELINE = [
-    ("08:00", "Spain polls opened"),
+    ("08:00", "Polls opened"),
     ("12:00", "Ecuador voted"),
-    ("13:30", "Turnout reported"),
+    ("13:30", "Turnout"),
     ("14:00", "Chess Game 5"),
-    ("16:00", "Qatar GP started"),
+    ("16:00", "Qatar GP"),
     ("16:30", "Arsenal v Man City"),
-    ("18:40", "Catherine film aired"),
-    ("19:00", "Spain polls closed"),
+    ("18:40", "Catherine film"),
+    ("19:00", "Polls closed"),
 ]
 
 # Excluded items: dated, so the reader sees nothing from another day

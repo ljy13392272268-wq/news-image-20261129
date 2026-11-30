@@ -391,9 +391,14 @@ def render():
             d.text((x + 8, ry + 5), short, font=F_BOLD(10),
                    fill=(255, 255, 255))
         elif seg - 2 >= F_BOLD(8).getlength(code):
+            # Too narrow for "CODE n" on one line: stack the code over
+            # the number so the bar's visible numbers still sum to 40.
             cf = F_BOLD(8)
-            d.text((x + (seg - 2 - cf.getlength(code)) / 2, ry + 6), code,
+            d.text((x + (seg - 2 - cf.getlength(code)) / 2, ry + 2), code,
                    font=cf, fill=(255, 255, 255))
+            nf = F_BOLD(7)
+            d.text((x + (seg - 2 - nf.getlength(str(n))) / 2, ry + 11),
+                   str(n), font=nf, fill=(255, 255, 255))
         else:
             num = str(n)
             nf = F_BOLD(10)
@@ -422,6 +427,16 @@ def render():
         ly = 228 if hh == 12 else 232
         d.text((lx, ly), lab, font=lf, fill=GREY)
     d.line([24, 244, 1000, 244], fill=INK, width=2)
+    # Row-1 time spans, so row-0 labels can dodge them: the two label
+    # rows are only 14 px apart, and a row-0 label must not touch a
+    # row-1 time drawn just above it.
+    row1_times = []
+    for i, (t, _lab) in enumerate(stories.TIMELINE):
+        if i % 2 == 1:
+            hh, mm = int(t[:2]), int(t[3:5])
+            cx = 24 + (hh + mm / 60.0) / 24.0 * 976
+            w = F_BOLD(11).getlength(t)
+            row1_times.append((cx - w / 2, cx + w / 2))
     for i, (t, lab) in enumerate(stories.TIMELINE):
         hh, mm = int(t[:2]), int(t[3:5])
         cx = 24 + (hh + mm / 60.0) / 24.0 * 976
@@ -429,12 +444,17 @@ def render():
         tf = F_BOLD(11)
         ty2 = 252 if i % 2 == 0 else 263
         d.text((cx - tf.getlength(t) / 2, ty2), t, font=tf, fill=RED)
-        lf = F_REG(10)
-        ly = 275 if i % 2 == 0 else 286
-        d.text((cx - lf.getlength(lab) / 2, ly), lab, font=lf, fill=INK)
+        lf = F_REG(9)
+        ly = 274 if i % 2 == 0 else 288
+        lx = cx - lf.getlength(lab) / 2
+        if i % 2 == 0:
+            for t0, t1 in row1_times:
+                if lx < t1 and lx + lf.getlength(lab) > t0:
+                    lx = t0 - 2 - lf.getlength(lab)
+        d.text((lx, ly), lab, font=lf, fill=INK)
 
     # Big cards.
-    by, bh, bw, bgap = 298, 184, 318, 11
+    by, bh, bw, bgap = 302, 184, 318, 11
     for i, card in enumerate(stories.BIG):
         x = 24 + i * (bw + bgap)
         d.rectangle([x, by, x + bw, by + bh], fill=PAPER, outline=INK)
@@ -442,8 +462,11 @@ def render():
         d.text((x + 10, by + 67), card["kicker"], font=F_BOLD(11), fill=RED)
         label(d, x + bw - 92, by + 66, card["level"],
               LEVEL_COLOR[card["level"]], size=9)
-        y = draw_wrapped(d, (x + 10, by + 82),
-                         wrap(card["headline"], F_BOLD(20), bw - 20),
+        hlines = wrap(card["headline"], F_BOLD(20), bw - 20)
+        # Centre a one-line headline in the two-line headline zone so
+        # it does not sit high with a gap above the body.
+        hy = by + 82 + (2 - len(hlines)) * 11
+        y = draw_wrapped(d, (x + 10, hy), hlines,
                          F_BOLD(20), INK, 23)
         draw_wrapped(d, (x + 10, by + 126),
                      wrap(card["text"], F_REG(12), bw - 20)[:2],
@@ -481,9 +504,9 @@ def render():
         d.text((x + 8, y + 81), card["source"], font=F_REG(9), fill=GREY)
 
     # Bottom zone: map left, briefs right.
-    d.text((24, 785), "THE WORLD  ·  WHERE THE STORIES SIT",
+    d.text((24, 782), "THE WORLD  ·  WHERE THE STORIES SIT",
            font=F_BOLD(13), fill=INK)
-    d.text((400, 785), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
+    d.text((400, 782), "ALSO TODAY  ·  25 BRIEFS  ·  ALL 29 NOVEMBER",
            font=F_BOLD(13), fill=INK)
     map_box = (24, 802, 226, 120)
     d.rectangle([24, 802, 384, 922], fill=PAPER, outline=INK)
@@ -494,14 +517,19 @@ def render():
         d.polygon(pts, fill=SAND, outline=INK)
     # Europe is too crowded for its dots at this scale, so they live in
     # the inset at the right of the map; the box marks Europe on the
-    # world map.
-    d.rectangle([124, 809, 150, 839], outline=INK, width=1)
+    # world map. Its right edge stops at 142 so it clears the Gaza dot
+    # (left edge 144.4); shifting it left 4 px would still leave a
+    # 1.6 px overlap.
+    d.rectangle([124, 809, 142, 839], outline=INK, width=1)
     placed = []
     # Gaza (15) is placed first at its true position, so the
-    # anti-collision offsets push Hormuz and Lusail away from it instead
-    # of pushing Gaza west into the Sahara.
+    # anti-collision offsets push other dots away from it instead
+    # of pushing Gaza west into the Sahara. Hormuz (2) and Lusail (11)
+    # are not placed here at all: their true points are 3.6 px apart,
+    # so any 18 px offset throws them into the wrong country; they
+    # live in the Gulf inset below.
     non_eu = [c for c in stories.BIG + stories.SMALL
-              if c["region"] not in ("WEU", "EEU")]
+              if c["region"] not in ("WEU", "EEU") and c["n"] not in (2, 11)]
     for card in sorted(non_eu, key=lambda c: 0 if c["n"] == 15 else 1):
         px, py = project(card["lon"], card["lat"], map_box)
         for ox, oy in [(0, 0), (17, -12), (17, 12), (-17, -12), (-17, 12)]:
@@ -543,6 +571,32 @@ def render():
         nf = F_BOLD(9)
         d.text((px - nf.getlength(num) / 2, py - 6), num, font=nf,
                fill=(255, 255, 255))
+    # Gulf inset: Hormuz (2) and Lusail (11) at their true positions in
+    # the magnified box (lon 47..61, lat 23..31), so both sit in the
+    # Gulf instead of the wrong country. The box sits in the empty
+    # South Pacific water at the foot of the map; the footer says the
+    # Gulf dots are in the inset.
+    gx0, gy0, gw, gh = stories.GULF_BOX
+    d.rectangle([gx0, gy0, gx0 + gw, gy0 + gh], fill=SAND, outline=INK)
+    # Gulf sea channel on the sand landmass, so the strait reads.
+    chan = [(48, 29), (50, 29.5), (52, 29), (54, 28), (56, 27), (58, 26),
+            (58, 25), (56, 26), (54, 27), (52, 28), (50, 28.5), (48, 28)]
+    cpts = [(gx0 + (lo - 47) / 14.0 * gw, gy0 + (31 - la) / 8.0 * gh)
+            for lo, la in chan]
+    d.polygon(cpts, fill=PAPER)
+    # Label after the channel, so the channel cannot cover it.
+    d.text((gx0 + 3, gy0 + 4), "GULF", font=F_BOLD(8), fill=INK)
+    for card in stories.BIG + stories.SMALL:
+        if card["n"] not in (2, 11):
+            continue
+        px = gx0 + (card["lon"] - 47) / 14.0 * gw
+        py = gy0 + (31 - card["lat"]) / 8.0 * gh
+        d.ellipse([px - 6, py - 6, px + 6, py + 6],
+                  fill=region_color(card["region"]), outline=PAPER)
+        num = str(card["n"])
+        nf = F_BOLD(9)
+        d.text((px - nf.getlength(num) / 2, py - 6), num, font=nf,
+               fill=(255, 255, 255))
     # Map legend, two lines under the map.
     leg1 = "  ".join("%d %s" % (n, name)
                      for n, name in stories.MAP_LEGEND[:7])
@@ -556,7 +610,7 @@ def render():
         col = i % 2
         row = i // 2
         x = 400 + col * 300
-        y = 802 + row * 11
+        y = 797 + row * 11
         d.ellipse([x, y + 2, x + 6, y + 8],
                   fill=region_color(brief["region"]))
         ntxt = "%d" % brief["n"]
@@ -595,8 +649,8 @@ def render():
         "%s %d" % (code, counts.get(code, 0))
         for _name, code, _col in stories.REGIONS)
     d.text((24, 1011), "REGIONS: " + regions_line + "  —  Times are UTC  ·  "
-                       "Pictures drawn in code  ·  Map dots match the cards; "
-                       "Europe dots are in the inset.",
+                       "Map dots match the cards; "
+                       "Europe and Gulf dots are in the insets.",
            font=F_REG(9), fill=GREY)
 
     out = os.path.join(HERE, "entry.png")
