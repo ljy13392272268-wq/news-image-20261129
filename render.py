@@ -108,8 +108,9 @@ CONTINENTS = [
      (150, 70), (170, 66), (178, 65), (170, 60), (160, 55), (158, 50),
      (142, 45), (140, 40), (135, 35), (128, 33), (122, 30), (120, 25),
      (110, 20), (105, 10), (100, 8), (95, 15), (90, 22), (85, 20), (80, 10),
-     (75, 8), (72, 20), (68, 25), (62, 25), (58, 26), (55, 26), (52, 28),
-     (48, 30), (43, 28), (40, 32), (35, 36), (30, 36), (30, 42), (28, 45),
+     (75, 8), (72, 20), (68, 25), (62, 25), (59, 20), (56, 16), (52, 14),
+     (48, 13), (44, 14), (42, 18), (41, 24), (39, 28), (38, 30), (43, 28),
+     (40, 32), (35, 36), (30, 36), (30, 42), (28, 45),
      (30, 50)],
     # Australia
     [(113, -22), (114, -30), (115, -35), (120, -34), (129, -32), (132, -32),
@@ -138,8 +139,8 @@ def project(lon, lat, box):
     return x, y
 
 def inset_project(lon, lat):
-    # Europe lon -11..32, lat 35..71 into the inset box (256, 754, 128, 110).
-    x = 256 + (lon + 11.0) / 43.0 * 128
+    # Europe lon -11..32, lat 35..71 into the inset box (258, 754, 126, 110).
+    x = 258 + (lon + 11.0) / 43.0 * 126
     y = 754 + (71.0 - lat) / 36.0 * 110
     return x, y
 
@@ -152,7 +153,7 @@ def draw_scene(draw, scene, x0, y0, w, h, stat):
         draw.rectangle([x0, y0 + 8, x0 + w, y0 + 18], fill=(247, 196, 0))
         draw.rectangle([x0, y0 + 18, x0 + w, y0 + 26], fill=BRIGHT)
         bx, by = x0 + w // 2 - 52, y0 + 38
-        draw.rectangle([bx, by, bx + 104, by + 44], fill=INK)
+        draw.rectangle([bx, by, bx + 104, by + 34], fill=INK)
         draw.rectangle([bx - 6, by - 8, bx + 110, by + 2], fill=INK)
         draw.rectangle([bx + 32, by - 4, bx + 72, by + 1], fill=CREAM)
         draw.rectangle([bx + 18, by - 30, bx + 58, by - 4], fill=PAPER,
@@ -331,16 +332,16 @@ def render():
     d.text((400, 732), "ALSO TODAY  ·  %d NEWS + %d CONTEXT"
            % (len(stories.TODAY_BRIEFS), len(stories.CONTEXT_BRIEFS)),
            font=F_BOLD(13), fill=INK)
-    map_box = (24, 750, 360, 120)
+    map_box = (24, 750, 226, 120)
     d.rectangle([24, 750, 384, 870], fill=PAPER, outline=INK)
     for poly in CONTINENTS:
         pts = [project(lon, lat, map_box) for lon, lat in poly]
         d.polygon(pts, fill=SAND, outline=INK)
     # Europe is too crowded for eight dots at this scale, so its dots live
-    # in the inset at the top right of the map; the box marks Europe on
-    # the world map and the line joins the box to the inset.
-    d.rectangle([183, 756, 226, 788], outline=INK, width=1)
-    d.line([226, 772, 256, 772], fill=INK, width=1)
+    # in the inset at the right of the map; the box marks Europe on the
+    # world map. No connector line: the inset moved 100 px right of the
+    # box, so a line would run across Asia.
+    d.rectangle([124, 756, 151, 788], outline=INK, width=1)
     placed = []
     for card in stories.BIG + stories.SMALL:
         if card["region"] == "EU":
@@ -365,11 +366,19 @@ def render():
     # The landmass is a simplified Europe (fat mainland with a
     # Mediterranean south coast, plus Britain) drawn from INSET_EUROPE:
     # CONTINENTS[3] is only a coastal band and reads as a stripe here.
-    d.rectangle([256, 754, 384, 864], fill=PAPER, outline=INK)
+    d.rectangle([258, 754, 384, 864], fill=PAPER, outline=INK)
     d.text((262, 758), "EUROPE", font=F_BOLD(10), fill=INK)
     for poly in INSET_EUROPE:
         pts = [inset_project(lon, lat) for lon, lat in poly]
         d.polygon(pts, fill=SAND, outline=INK)
+    for card in stories.BIG + stories.SMALL:
+        if card["region"] != "EU":
+            continue
+        px, py = stories.INSET_POS[card["n"]]
+        ax, ay = stories.INSET_ANCHOR[card["n"]]
+        if (px, py) != (ax, ay):
+            d.line([ax, ay, px, py], fill=INK, width=1)
+            d.ellipse([ax - 2, ay - 2, ax + 2, ay + 2], fill=INK)
     for card in stories.BIG + stories.SMALL:
         if card["region"] != "EU":
             continue
@@ -390,7 +399,7 @@ def render():
         col = i % 2
         row = i // 2
         x = 400 + col * 300
-        y = 748 + row * 22
+        y = 744 + row * 22
         d.ellipse([x, y + 3, x + 7, y + 10],
                   fill=region_color(brief["region"]))
         if today:
@@ -410,9 +419,9 @@ def render():
         col = i // 5
         row = i % 5
         x = 34 + col * 488
-        yy = 900 + row * 12
-        d.text((x, yy), when, font=F_BOLD(10), fill=RED)
-        d.text((x + 52, yy), text, font=F_REG(10), fill=INK)
+        yy = 900 + row * 11.5
+        d.text((x, yy), when, font=F_BOLD(9.5), fill=RED)
+        d.text((x + 52, yy), text, font=F_REG(9.5), fill=INK)
 
     # Footer.
     d.text((24, 966), "HOW SURE:  CONFIRMED = two or more outlets  \u00b7  "

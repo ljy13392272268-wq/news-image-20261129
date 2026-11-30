@@ -27,7 +27,7 @@ BIG = [
         kicker="SPAIN · SNAP ELECTION",
         headline="SPAIN VOTES FOR A NEW PARLIAMENT",
         text="Final polls put the PP ahead; PP and Vox are "
-             "projected above 176 seats.",
+             "projected around the 176-seat line.",
         stat="38.6m VOTERS · 350 CONGRESS SEATS",
         source="Reuters · Interior Ministry · El País",
         scene="ballot", utc="08:00", lon=-3.7, lat=40.4,
@@ -60,8 +60,8 @@ SMALL = [
         n=4, region="EU", level="CONFIRMED",
         banner="2–2",
         headline="CHESS: GAME 5 IN GENEVA",
-        text="Sindarov has White at 15:00 CET; four draws leave the match "
-             "level at 2–2.",
+        text="Sindarov (White) v Gukesh at 15:00 CET; four draws leave it "
+             "2–2.",
         source="Chess.com · FIDE", lon=6.1, lat=46.2,
     ),
     dict(
@@ -76,8 +76,7 @@ SMALL = [
         n=6, region="EU", level="REPORTED",
         banner="TITLE RACE",
         headline="ARSENAL HOST MAN CITY",
-        text="Leaders Arsenal host champions Man City in an early "
-             "title clash.",
+        text="Leaders Arsenal host Man City in an early title clash.",
         source="Al Jazeera · BBC", lon=-0.1, lat=51.5,
     ),
     dict(
@@ -99,15 +98,15 @@ SMALL = [
         n=9, region="EU", level="REPORTED",
         banner="MiDNI",
         headline="SPAIN VOTES BY DIGITAL ID",
-        text="The MiDNI app counts as ID for the first time; 1.6m vote "
-             "for the first time.",
+        text="The MiDNI app counts as ID for the first time; 1.6m are "
+             "first-time voters.",
         source="Interior Ministry", lon=-4.3, lat=40.1,
     ),
     dict(
         n=10, region="LA", level="REPORTED",
         banner="FLOODS",
-        headline="ECUADOR MOVES 10 POLLS",
-        text="El Niño floods move 10 polling stations in five provinces; "
+        headline="ECUADOR MOVES 29 POLLS",
+        text="El Niño floods move 29 polling stations in six provinces; "
              "2,500 sites ready.",
         source="Prensa Latina · CNE", lon=-79.5, lat=-1.5,
     ),
@@ -131,7 +130,7 @@ TODAY_BRIEFS = [
          text="Strictly Come Dancing: Week 10 results tonight",
          src="BBC"),
     dict(region="AS",
-         text="China: 3.45m sit the civil service exam; 97 vie per post",
+         text="China: 3.45m approved to sit the exam; 97 vie per post",
          src="People's Daily"),
     dict(region="AS",
          text="Japan Cup runs at Tokyo; Ombudsman heads the field",
@@ -149,13 +148,13 @@ CONTEXT_BRIEFS = [
          text="Spain's election costs over €243m; 61,033 tables",
          src="Interior Ministry"),
     dict(region="EU",
-         text="PP, Vox above 176 in final polls; CIS poll disagrees",
+         text="PP, Vox around the 176-seat line; CIS disagrees",
          src="El País · 40dB"),
     dict(region="LA",
          text="Ecuador: 26 OAS observers watch the vote",
          src="OAS"),
     dict(region="LA",
-         text="Ecuador: electoral council suspends the quick count",
+         text="Ecuador: CNE suspends the quick count",
          src="CNE"),
     dict(region="LA",
          text="Ecuador: eight provinces under security emergency",
@@ -174,18 +173,34 @@ REGIONS = [
     ("ASIA", "AS", "#7A3B6E"),
 ]
 
-# Europe-inset dot positions (x, y) on the 1024x1024 page. Schematic:
-# near their cities, spread so no two dots hide each other, and every dot
-# sits on the inset landmass. Minimum pairwise distance 15.2 px.
+# Europe-inset dot positions (x, y) on the 1024x1024 page. Dots 1/4/5/6
+# sit on their true city positions. Dots 7/8/9/11 are fanned out from
+# their anchors (INSET_ANCHOR, within 1 px of the true projection) with
+# a 1 px leader line, so no two dots hide each other: minimum pairwise
+# distance 15.0 px, longest leader 19.4 px. Every placed dot sits on the
+# inset landmass (7/8/11 fully, 9 at 75%, 6 at 67% — London is coastal).
 INSET_POS = {
-    1: (276, 850),
-    9: (296, 842),
-    4: (318, 838),
-    5: (334, 840),
-    6: (288, 814),
-    7: (276, 804),
-    8: (282, 836),
-    11: (304, 824),
+    1: (279, 848),
+    4: (308, 830),
+    5: (323, 835),
+    6: (290, 814),
+    7: (281, 800),
+    8: (290, 833),
+    9: (275, 833),
+    11: (309, 812),
+}
+
+# True city positions in the inset projection (rounded); the leader line
+# for an offset dot runs from its placed dot back to this anchor.
+INSET_ANCHOR = {
+    1: (279, 848),
+    4: (308, 830),
+    5: (323, 835),
+    6: (290, 814),
+    7: (281, 808),
+    8: (288, 814),
+    9: (278, 848),
+    11: (290, 816),
 }
 
 KPI = [
@@ -213,12 +228,12 @@ TIMELINE = [
 # slipped in. The last two are the traps from the 25 Nov edition.
 DATE_CHECK = [
     ("SAT 28", "Taiwan votes: KMT takes 11 of 22 posts; nuclear vote passes 62%"),
-    ("SAT 28", "Myanmar strikes: 21 dead at a wedding; 29 at a school"),
+    ("SAT 28", "Myanmar strikes: 21 dead at a wedding; 26 Nov school strike, 29 dead"),
     ("SAT 28", "Ukraine: 10 killed, 7 in Nizhyn; Russia claims 1,246 drones downed"),
     ("SAT 28", "Kunar school blast: 10 dead, 110 hurt"),
     ("SAT 28", "UK DWP confirms cyber attack; benefits systems offline"),
     ("SAT 28", "M5.0 quake off Los Angeles; felt across the city"),
-    ("SAT 28", "Tirana protests turn violent; 8 hurt"),
+    ("SAT 28", "Netanyahu offers Eisenkot first turn as PM"),
     ("SAT 28", "Brentford 4–0 Man Utd; Spain reach Davis Cup final 2–0"),
     ("TUE 24", "Huawei fraud-case verdict — not 29 Nov news"),
     ("SUN 22", "COP31 ends with no deal — not 29 Nov news"),
