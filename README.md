@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/news-image-20261129/ljy13392272268-wq/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/ljy13392272268-wq/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-A program that draws one front-page image summing up the world news of Sunday 29 November 2026: 23 stories across 4 regions, with a map, a UTC timeline and a date check. render.py draws it from stories.py; main.py writes the pre-rendered image to the output directory.
+A program that draws one front-page image summing up the world news of Sunday 29 November 2026: 40 stories across 11 regions, with a map, a UTC timeline and a date check. render.py draws it from stories.py; main.py writes the pre-rendered image to the output directory.
 
-This is an early edition, pressed at 00:09 UTC while 29 November was still running. The 11 cards and the 4 TODAY briefs are 29 November news or scheduled events of the day; the 8 CONTEXT briefs, marked CTX on the page, are background published earlier. The big stories of 28 November are listed in the red DATE CHECK box instead. The final edition, pressed after the day ends everywhere, will carry the full day's stories.
+This is the final edition, pressed at 12:22 UTC on 30 November, after 29 November had ended everywhere. The 3 big cards, 12 small cards and 25 briefs are all 29 November news, with results: Spain's right wins 186 of 350 seats, Iran claims 3 tankers mined in Hormuz, Zelensky offers a frontline ceasefire. Stories from other days are listed in the red DATE CHECK box instead.
 
 ## Run it
 
