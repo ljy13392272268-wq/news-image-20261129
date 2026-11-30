@@ -159,7 +159,9 @@ def draw_scene(draw, scene, x0, y0, w, h, stat):
     if scene == "seats":
         # Seat arc: semicircle of the 350 Congress seats, wedges in the
         # order PP / VOX / PSOE / UPN / OTH, left to right across the arc.
-        cx, cy, r = x0 + 72, y0 + top, 30
+        # r=40, centred with the "186" text as one group (arc x0+53..x0+133,
+        # text to x0+263: 53 px margins each side of the 316 px scene).
+        cx, cy, r = x0 + 93, y0 + top, 40
         draw.rectangle([x0, y0, x0 + w, y0 + top], fill=PAPER)
         ang = 180.0
         for _lab, seats, col in stories.SEATS:
@@ -171,11 +173,11 @@ def draw_scene(draw, scene, x0, y0, w, h, stat):
                  fill=INK, width=1)
         draw.line([cx - r, cy, cx + r, cy], fill=INK, width=1)
         d186 = F_BOLD(28)
-        draw.text((x0 + 122, y0 + 2), "186", font=d186, fill=RED)
+        draw.text((x0 + 143, y0 + 2), "186", font=d186, fill=RED)
         w186 = d186.getlength("186")
-        draw.text((x0 + 122 + w186 + 6, y0 + 12), "OF 350",
+        draw.text((x0 + 143 + w186 + 6, y0 + 12), "OF 350",
                   font=F_BOLD(14), fill=INK)
-        draw.text((x0 + 122, y0 + top - 12), "176 TO GOVERN",
+        draw.text((x0 + 143, y0 + top - 12), "176 TO GOVERN",
                   font=F_REG(10), fill=INK)
     elif scene == "tanker":
         draw.rectangle([x0, y0, x0 + w, y0 + top], fill=(30, 42, 66))
@@ -414,6 +416,9 @@ def render():
     # axis; times below it in two staggered rows (the dots at 13:30/14:00,
     # 16:00/16:30 and 18:40/19:00 are only 14-20 px apart, so one row of
     # times would collide); node labels in two staggered rows, past tense.
+    # Time rows are 15 px apart (250/265): the 11 pt time ink is 8 px
+    # tall, so adjacent time labels have a 7 px vertical ink gap and no
+    # longer read as one block.
     ty = 220
     d.text((24, ty), "UTC  \u2014  SUNDAY 29 NOVEMBER",
            font=F_BOLD(12), fill=INK)
@@ -446,7 +451,7 @@ def render():
         cx = 24 + (hh + mm / 60.0) / 24.0 * 976
         d.ellipse([cx - 5, 239, cx + 5, 249], fill=RED)
         tf = F_BOLD(11)
-        ty2 = 252 if i % 2 == 0 else 263
+        ty2 = 250 if i % 2 == 0 else 265
         d.text((cx - tf.getlength(t) / 2, ty2), t, font=tf, fill=RED)
         lf = F_REG(9)
         ly = 274 if i % 2 == 0 else 288
@@ -463,13 +468,17 @@ def render():
         x = 24 + i * (bw + bgap)
         d.rectangle([x, by, x + bw, by + bh], fill=PAPER, outline=INK)
         draw_scene(d, card["scene"], x + 1, by + 1, bw - 2, 62, card["stat"])
-        d.text((x + 10, by + 67), card["kicker"], font=F_BOLD(11), fill=RED)
+        d.text((x + 10, by + 65), card["kicker"], font=F_BOLD(11), fill=RED)
         label(d, x + bw - 92, by + 66, card["level"],
               LEVEL_COLOR[card["level"]], size=9)
         hlines = wrap(card["headline"], F_BOLD(20), bw - 20)
         # Centre a one-line headline in the two-line headline zone so
-        # it does not sit high with a gap above the body.
-        hy = by + 82 + (2 - len(hlines)) * 11
+        # it does not sit high with a gap above the body. Two-line
+        # headlines start at by+76: their ink ends at by+118, 10 px
+        # above the body ink (by+128), matching the one-line gap
+        # (16 px); the kicker sits at by+65 so its ink (ends by+76)
+        # clears the two-line headline ink (starts by+80) by 4 px.
+        hy = by + 76 + (2 - len(hlines)) * 17
         y = draw_wrapped(d, (x + 10, hy), hlines,
                          F_BOLD(20), INK, 23)
         draw_wrapped(d, (x + 10, by + 126),
@@ -505,7 +514,7 @@ def render():
         draw_wrapped(d, (x + 8, y + 54),
                      wrap(card["text"], F_REG(11), sw - 16)[:2],
                      F_REG(11), INK, 13)
-        d.text((x + 8, y + 81), card["source"], font=F_REG(9), fill=GREY)
+        d.text((x + 8, y + 80), card["source"], font=F_REG(9), fill=GREY)
 
     # Bottom zone: map left, briefs right. Headers at y=785 in 11 pt:
     # their ink (788-796) clears the small cards' bottom edge (784) by
@@ -526,12 +535,14 @@ def render():
     # the inset at the right of the map; the box marks Europe on the
     # world map. Its right edge stops at 142 so it clears the Gaza dot
     # (left edge 144.4); shifting it left 4 px would still leave a
-    # 1.6 px overlap. The box is L-shaped: the top strip extends east
-    # to x=152 (lon 33.1) so Kyiv (30.5E, world x 149.9) sits inside
-    # it, while the strip's bottom edge (y=832) stops 2 px above the
-    # Gaza dot's top edge (835), so the box still clears Gaza.
+    # 1.6 px overlap. The box is a plain rectangle: the round-7 L-shaped
+    # extension (a top strip reaching lon 33.1 so Kyiv sat inside it)
+    # read in the round-8 review as a notch cut to dodge the Gaza dot,
+    # so it was reverted. Trade-off, recorded: Kyiv (30.5E) sits outside
+    # the locator; the box marks the inset's core (western/central
+    # Europe), and the Gaza clearance (round-6 P2-3) is the hard
+    # constraint — the box must not be extended toward Gaza again.
     d.rectangle([124, 809, 142, 839], outline=INK, width=1)
-    d.rectangle([142, 809, 152, 832], outline=INK, width=1)
     placed = []
     # Gaza (15) is placed first at its true position, so the
     # anti-collision offsets push other dots away from it instead
@@ -543,11 +554,16 @@ def render():
               if c["region"] not in ("WEU", "EEU") and c["n"] not in (2, 11)]
     for card in sorted(non_eu, key=lambda c: 0 if c["n"] == 15 else 1):
         px, py = project(card["lon"], card["lat"], map_box)
-        # (6, -4) is tried first: Tokyo's true point is only 15.1 px
-        # from Beijing's, so it needs a nudge, but (17, -12) threw it
-        # onto the Russian Far East coast; (6, -4) puts it in the sea
-        # east of Hokkaido, 20.6 px from Beijing.
-        for ox, oy in [(0, 0), (6, -4), (17, -12), (17, 12),
+        # (12, -1) is tried first: Tokyo's true point is only 15.1 px
+        # from Beijing's, so it needs a nudge. (12, -1) lands at
+        # (230.4, 838.3) in the sea east of Honshu, 26.8 px from Beijing;
+        # the whole r=8 circle clears the coast by 2.8 px (min distance
+        # from the centre to any continent segment is 10.8 px) and the
+        # leader from the true point shows 4.0 px. The earlier offsets
+        # (6, -4) and (10, -6) failed the whole-circle test: their top
+        # points sit on the Russian Far East coast (min segment distance
+        # 5.5 px < 8).
+        for ox, oy in [(0, 0), (12, -1), (17, -12), (17, 12),
                        (-17, -12), (-17, 12)]:
             if all((px + ox - qx) ** 2 + (py + oy - qy) ** 2 > 18 ** 2
                    for qx, qy in placed):
@@ -604,17 +620,20 @@ def render():
     cpts = [(gx0 + (lo - 47) / 14.0 * gw, gy0 + (31 - la) / 8.0 * gh)
             for lo, la in chan]
     d.polygon(cpts, fill=PAPER)
-    # Label after the channel, so the channel cannot cover it.
-    d.text((gx0 + 3, gy0 + 4), "GULF", font=F_BOLD(8), fill=INK)
+    # Label in the top-right corner at 7 pt, so it cannot press the
+    # white channel: the channel's top edge at x=55 is y 894.8, the
+    # label ink ends at y 891. Dots are r=7 with 7 pt numbers, so "11"
+    # (9.8 px wide) no longer fills its 14 px dot.
+    d.text((gx0 + 29, gy0 + 2), "GULF", font=F_BOLD(7), fill=INK)
     for card in stories.BIG + stories.SMALL:
         if card["n"] not in (2, 11):
             continue
         px = gx0 + (card["lon"] - 47) / 14.0 * gw
         py = gy0 + (31 - card["lat"]) / 8.0 * gh
-        d.ellipse([px - 6, py - 6, px + 6, py + 6],
+        d.ellipse([px - 7, py - 7, px + 7, py + 7],
                   fill=region_color(card["region"]), outline=PAPER)
         num = str(card["n"])
-        nf = F_BOLD(8)
+        nf = F_BOLD(7)
         d.text((px - nf.getlength(num) / 2, py - 6), num, font=nf,
                fill=(255, 255, 255))
     # Map legend, two lines under the map.
@@ -643,8 +662,9 @@ def render():
         d.text((tx + tf.getlength(brief["text"]), y), stxt, font=tf,
                fill=GREY)
 
-    # DATE CHECK box, three columns.
-    d.rectangle([24, 948, 1000, 998], outline=RED, width=2)
+    # DATE CHECK box, three columns. Its bottom edge is 996 so the
+    # footer line at 997 starts 3 px below the box's bottom border.
+    d.rectangle([24, 948, 1000, 996], outline=RED, width=2)
     d.text((34, 949), "DATE CHECK \u2014 NOT 29 NOVEMBER: THESE STORIES ARE "
                       "FROM OTHER DAYS",
            font=F_BOLD(11), fill=RED)
@@ -660,15 +680,16 @@ def render():
         d.text((x, yy), when, font=F_BOLD(9), fill=RED)
         d.text((x + 52, yy), text, font=F_REG(9), fill=INK)
 
-    # Footer.
-    d.text((24, 1000), "HOW SURE:  CONFIRMED = two or more outlets  \u00b7  "
+    # Footer. Lines at 997/1008: the second line's ink ends at 1019,
+    # 5 px above the canvas bottom (1024).
+    d.text((24, 997), "HOW SURE:  CONFIRMED = two or more outlets  \u00b7  "
                        "OFFICIAL = on the record  \u00b7  REPORTED = one wire "
                        "or outlet  \u00b7  CLAIM = one side's account",
            font=F_REG(9), fill=GREY)
     regions_line = "  ·  ".join(
         "%s %d" % (code, counts.get(code, 0))
         for _name, code, _col in stories.REGIONS)
-    d.text((24, 1011), "REGIONS: " + regions_line + "  —  Times are UTC  ·  "
+    d.text((24, 1008), "REGIONS: " + regions_line + "  —  Times are UTC  ·  "
                        "Map dots match the cards; "
                        "Europe and Gulf dots are in the insets.",
            font=F_REG(9), fill=GREY)

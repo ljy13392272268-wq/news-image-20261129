@@ -13,7 +13,7 @@ everywhere. Levels: CONFIRMED (two or more outlets), OFFICIAL (on the
 record), REPORTED (one wire or outlet), CLAIM (one side's account).
 """
 
-PRESS_TIME = "18:39 UTC 30 Nov"
+PRESS_TIME = "21:11 UTC 30 Nov"
 EDITION = "FINAL EDITION"
 
 # Big headline cards, in reading order.
@@ -69,7 +69,7 @@ SMALL = [
         headline="ITALY KEEP DAVIS CUP",
         text="Italy beat Spain 2–1 in Bologna; Musetti won twice, Alcaraz "
              "the middle rubber.",
-        source="Reuters", scene="tennis", lon=11.3, lat=44.5,
+        source="Reuters · AP", scene="tennis", lon=11.3, lat=44.5,
     ),
     dict(
         n=6, region="WEU", level="CONFIRMED",
@@ -84,7 +84,7 @@ SMALL = [
         headline="DERBY ENDS ALL SQUARE",
         text="Everton 1–1 Liverpool: Szoboszlai scored, then an own goal "
              "levelled it.",
-        source="BBC", scene="everton", lon=-3.0, lat=53.4,
+        source="BBC · Reuters", scene="everton", lon=-3.0, lat=53.4,
     ),
     dict(
         n=8, region="AFR", level="OFFICIAL",
@@ -130,7 +130,7 @@ SMALL = [
         banner="2:22.7 · EAS",
         headline="OMBUDSMAN TAKES THE CUP",
         text="Ombudsman won the Japan Cup in 2:22.7; Calandagan second.",
-        source="BloodHorse", scene="turf", lon=139.7, lat=35.7,
+        source="BloodHorse · JRA", scene="turf", lon=139.7, lat=35.7,
     ),
     dict(
         n=14, region="NAM", level="CONFIRMED",
@@ -144,7 +144,7 @@ SMALL = [
         banner="ISF PILOT · ME",
         headline="ISRAEL OKS GAZA FORCE",
         text="Israel approved a pilot Gaza force to disarm Hamas.",
-        source="Reuters", scene="gaza", lon=34.5, lat=31.5,
+        source="Reuters · Fox News", scene="gaza", lon=34.5, lat=31.5,
     ),
 ]
 
@@ -180,8 +180,8 @@ BRIEFS = [
          text="140 drones fired; Ukraine downed 101",
          src="Air Force"),
     dict(n=25, region="EEU",
-         text="Kharkiv strikes injure 14, two children",
-         src="Kyiv Independent"),
+         text="Kharkiv strikes injure 14",
+         src="Kyiv Independent · update"),
     dict(n=26, region="WEU",
          text="Schiphol fog cancels 57, delays 246",
          src="EUROCONTROL"),
@@ -189,7 +189,7 @@ BRIEFS = [
          text="NFL: Giants edge Colts 34–30 on punt return",
          src="Reuters"),
     dict(n=28, region="OCE",
-         text="Dubai Sevens: NZ women 27–0, Fiji win",
+         text="Sevens: NZ women 27–0 Japan, Fiji men win",
          src="World Rugby"),
     dict(n=29, region="OCE",
          text="Tall Blacks beat Syria 116–83, book World Cup 2027",
@@ -273,9 +273,13 @@ INSET_POS = {
 
 # True city positions in the inset projection (rounded); the leader line
 # for an offset dot runs from its placed dot back to this anchor. Dot 9
-# (Bern) is nudged 3.6 px off its true position to (312, 878) so the
-# leader starts outside dot 4 (Geneva, r=6): the true anchor (309, 880)
-# is 4.5 px from Geneva's centre, inside the circle.
+# (Bern) is nudged 5.8 px off its true position to (314, 877) so the
+# leader starts outside dot 4 (Geneva, r=6 + paper outline, outer edge
+# 7.0 px): the start is 10.30 px from Geneva's centre, the 2 px leader's
+# inner edge at 9.30 px, leaving a 2.30 px sand gap visible at 1:1.
+# The 5.83 px anchor-to-true distance is 0.83 px over the 5 px budget,
+# but the round-8 brief's example is (314, 877) and the break needs the
+# extra 2-3 px; the placed dot (318, 872) is unchanged.
 INSET_ANCHOR = {
     1: (276, 900),
     3: (377, 869),
@@ -283,7 +287,7 @@ INSET_ANCHOR = {
     5: (320, 887),
     6: (287, 866),
     7: (278, 860),
-    9: (312, 878),
+    9: (314, 877),
 }
 
 # Map legend: place name for each numbered card, in card order.
@@ -305,7 +309,7 @@ SEATS = [
 
 KPI = [
     ("186", "Spain's right-bloc seats"),
-    ("3", "Iran claims mined ships"),
+    ("3", "3 tankers hit, Iran says"),
     ("6,025", "DRC Ebola deaths"),
     ("2–1", "Italy keep the Davis Cup"),
     ("31.5s", "Qatar GP winning margin"),
